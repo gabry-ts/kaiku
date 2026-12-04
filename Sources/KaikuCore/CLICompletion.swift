@@ -76,6 +76,18 @@ public enum CLITool: String, CaseIterable, Sendable {
     /// Folders where these tools are usually installed. Apps opened from the Finder
     /// get a minimal PATH, so these are searched directly.
     /// - Parameter nodeVersions: folder names under `~/.nvm/versions/node`, newest first.
+    #if os(Windows)
+    public static func searchDirs(home: String, nodeVersions: [String] = []) -> [String] {
+        let env = ProcessInfo.processInfo.environment
+        let appData = env["APPDATA"] ?? "\(home)\\AppData\\Roaming"
+        return ["\(home)\\.local\\bin", "\(appData)\\npm", "\(home)\\.bun\\bin", "\(home)\\.opencode\\bin"]
+    }
+
+    /// Native installs are .exe files, npm ones .cmd scripts.
+    public func candidatePaths(home: String, nodeVersions: [String] = []) -> [String] {
+        Self.searchDirs(home: home).flatMap { ["\($0)\\\(binaryName).exe", "\($0)\\\(binaryName).cmd"] }
+    }
+    #else
     public static func searchDirs(home: String, nodeVersions: [String] = []) -> [String] {
         ["\(home)/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(home)/.npm-global/bin",
          "\(home)/.bun/bin", "\(home)/.opencode/bin", "\(home)/.claude/local"]
@@ -85,6 +97,7 @@ public enum CLITool: String, CaseIterable, Sendable {
     public func candidatePaths(home: String, nodeVersions: [String] = []) -> [String] {
         Self.searchDirs(home: home, nodeVersions: nodeVersions).map { "\($0)/\(binaryName)" }
     }
+    #endif
 
     /// Arguments for `/bin/zsh` that print where the login shell finds the tool.
     public var loginShellArguments: [String] { ["-lc", "command -v \(binaryName)"] }

@@ -31,7 +31,10 @@ final class CLICompletionTests: XCTestCase {
                        ["-m", "opencode/big-pickle"])
     }
 
-    func testCandidatePathsIncludeHomeAndNodeVersions() {
+    func testCandidatePathsIncludeHomeAndNodeVersions() throws {
+        #if os(Windows)
+        throw XCTSkip("Unix install paths")
+        #endif
         let paths = CLITool.claude.candidatePaths(home: "/Users/a", nodeVersions: ["v22.1.0"])
         XCTAssertEqual(paths.first, "/Users/a/.local/bin/claude")
         XCTAssertTrue(paths.contains("/opt/homebrew/bin/claude"))
