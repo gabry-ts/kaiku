@@ -14,8 +14,20 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
     }
 
     override open func onLaunched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
-        // The Fluent styles and brushes, before any control is made.
-        resources.mergedDictionaries.append(XamlControlsResources())
+        // The Fluent styles and brushes, before any control is made. Parsed from markup like
+        // App.xaml would be: created in code, XamlControlsResources can't find its theme resources
+        // in an app built without the XAML compiler.
+        let markup = """
+        <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:controls="using:Microsoft.UI.Xaml.Controls">
+            <ResourceDictionary.MergedDictionaries>
+                <controls:XamlControlsResources />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+        """
+        if let fluent = try XamlReader.load(markup) as? ResourceDictionary {
+            resources.mergedDictionaries.append(fluent)
+        }
         try launched(args)
     }
 
