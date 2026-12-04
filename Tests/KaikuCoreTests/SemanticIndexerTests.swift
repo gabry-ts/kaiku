@@ -39,7 +39,9 @@ final class SemanticIndexerTests: XCTestCase {
         XCTAssertEqual(SemanticIndexer.language(for: meta(language: "it-IT"), sample: "x", embedder: e), "it")
         XCTAssertEqual(SemanticIndexer.language(for: meta(detected: "en"), sample: "x", embedder: e), "en")
         XCTAssertEqual(SemanticIndexer.language(for: meta(language: "de"), sample: "x", embedder: e), "en")
+        #if canImport(NaturalLanguage)
         XCTAssertEqual(SemanticIndexer.language(for: meta(), sample: "Questa è una frase in italiano, abbastanza lunga da riconoscere.", embedder: e), "it")
+        #endif
         XCTAssertNil(SemanticIndexer.language(for: meta(), sample: "x", embedder: FakeEmbedder(languages: [])))
     }
 

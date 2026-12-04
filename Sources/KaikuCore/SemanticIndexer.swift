@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(NaturalLanguage)
 import NaturalLanguage
+#endif
 
 /// Language codes as the embedding models know them.
 public enum TextLanguage {
@@ -10,9 +12,13 @@ public enum TextLanguage {
 
     /// The dominant language of `text`, or nil when it can't tell.
     public static func detect(_ text: String) -> String? {
+        #if canImport(NaturalLanguage)
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(String(text.prefix(2000)))
         return recognizer.dominantLanguage?.rawValue
+        #else
+        return nil
+        #endif
     }
 }
 

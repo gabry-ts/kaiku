@@ -66,7 +66,7 @@ public enum ChatPrompt {
         If the calls don't say, answer that they don't. Never guess or use outside knowledge.
         """
         if readsFiles {
-            text += "\nThe transcripts are Markdown files on this Mac, listed below with the call summary when there is one. Read the ones you need with your file tools before answering; each transcript line starts with its time as [HH:MM:SS]. Only read these files and never change any file."
+            text += "\nThe transcripts are Markdown files on this \(KaikuPlatform.computer), listed below with the call summary when there is one. Read the ones you need with your file tools before answering; each transcript line starts with its time as [HH:MM:SS]. Only read these files and never change any file."
         } else {
             text += "\nThe transcripts are below, one <call> each; each line starts with its time as [HH:MM:SS]."
         }

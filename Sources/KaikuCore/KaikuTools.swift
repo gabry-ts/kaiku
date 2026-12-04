@@ -22,7 +22,7 @@ public struct KaikuToolSet: MCPToolSet {
 
     public init(library: CallLibrary, allowEdits: @escaping () -> Bool, allowFiles: @escaping () -> Bool = { false },
                 openInApp: @escaping (AgentRequest) throws -> Void = { _ in }, changed: @escaping () -> Void = {},
-                embedder: TextEmbedder = NLSentenceEmbedder(), jobsFolder: URL = KaikuAgents.jobsFolder) {
+                embedder: TextEmbedder = TextEmbedders.system(), jobsFolder: URL = KaikuAgents.jobsFolder) {
         self.embedder = embedder
         self.library = library
         self.allowEdits = allowEdits
@@ -33,7 +33,7 @@ public struct KaikuToolSet: MCPToolSet {
     }
 
     public static let instructions = """
-    Kaiku records and transcribes the user's calls on this Mac. Each call has an id like "c3fa9b2" (the same ids Kaiku's chat cites) and a folder with transcript.md, summary.md when there is one, and meta.json. Use list_calls or search_transcripts to find calls, then read_transcript or read_summary. Transcript lines start with their time as [HH:MM:SS]; cite calls as [id HH:MM:SS]. You can also read transcript.md directly at the path the tools give.
+    Kaiku records and transcribes the user's calls on this \(KaikuPlatform.computer). Each call has an id like "c3fa9b2" (the same ids Kaiku's chat cites) and a folder with transcript.md, summary.md when there is one, and meta.json. Use list_calls or search_transcripts to find calls, then read_transcript or read_summary. Transcript lines start with their time as [HH:MM:SS]; cite calls as [id HH:MM:SS]. You can also read transcript.md directly at the path the tools give.
     """
 
     public static let readToolNames = ["list_calls", "get_call", "read_transcript", "read_summary", "search_transcripts", "semantic_search"]
@@ -41,7 +41,8 @@ public struct KaikuToolSet: MCPToolSet {
     public static let fileToolNames = ["transcribe_file", "get_transcription"]
 
     public func tools() -> [MCPTool] {
-        Self.readTools + (allowEdits() ? Self.editTools : []) + (allowFiles() ? Self.fileTools : [])
+        Self.readTools.filter { KaikuPlatform.hasSemanticSearch || $0.name != "semantic_search" }
+            + (allowEdits() ? Self.editTools : []) + (allowFiles() ? Self.fileTools : [])
     }
 
     public func call(_ name: String, arguments: [String: JSONValue]) throws -> MCPToolResult {
@@ -505,7 +506,7 @@ public struct KaikuToolSet: MCPToolSet {
 
     static let fileTools: [MCPTool] = [
         MCPTool(name: "transcribe_file",
-                description: "Transcribe an audio or video file on this Mac with the Kaiku app, using the provider and settings chosen there. Returns the transcript with [HH:MM:SS] times and speakers, its length and language. Nothing is kept unless save is true. Waits up to 5 minutes; for longer files it returns a job id for get_transcription.",
+                description: "Transcribe an audio or video file on this \(KaikuPlatform.computer) with the Kaiku app, using the provider and settings chosen there. Returns the transcript with [HH:MM:SS] times and speakers, its length and language. Nothing is kept unless save is true. Waits up to 5 minutes; for longer files it returns a job id for get_transcription.",
                 inputSchema: schema([
                     "path": ["type": "string", "description": "Absolute path of the file, e.g. /Users/me/Downloads/memo.m4a."],
                     "save": ["type": "boolean", "description": "Keep it in Kaiku's library as an imported call. False by default."],
