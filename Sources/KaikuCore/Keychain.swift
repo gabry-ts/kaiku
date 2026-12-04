@@ -1,4 +1,5 @@
 import Foundation
+#if canImport(Security)
 import Security
 
 /// Minimal Keychain wrapper for API keys (generic passwords).
@@ -105,3 +106,85 @@ public enum Keychain {
         return copied
     }
 }
+#elseif os(Windows)
+import WinSDK
+
+/// API keys in Windows Credential Manager, one generic credential per account.
+public enum Keychain {
+    private static let service = "com.gabrielepartiti.kaiku"
+    /// Service name used before the app was renamed.
+    public static let legacyService = "com.gabrielepartiti.mcrofone"
+
+    /// When set, used instead of Credential Manager (snapshot rendering).
+    public static var mock: [String: String]?
+
+    /// Credential Manager failures other than "not found", by account, shown instead of "missing key".
+    public private(set) static var errors: [String: String] = [:]
+
+    private static func target(_ account: String, service: String = service) -> String { "\(service)/\(account)" }
+
+    public static func get(_ account: String) -> String? {
+        if let mock { return mock[account] }
+        return read(target(account), account: account)
+    }
+
+    private static func read(_ name: String, account: String) -> String? {
+        var credential: PCREDENTIALW?
+        let ok = name.withCString(encodedAs: UTF16.self) { CredReadW($0, DWORD(CRED_TYPE_GENERIC), 0, &credential) == true }
+        guard ok, let credential else {
+            let code = GetLastError()
+            if code == DWORD(ERROR_NOT_FOUND) {
+                errors[account] = nil
+            } else {
+                errors[account] = "Couldn't read \(account) from Credential Manager: error \(code)"
+                Log.app.error("Credential read failed for \(account, privacy: .public): error \(code, privacy: .public)")
+            }
+            return nil
+        }
+        defer { CredFree(credential) }
+        errors[account] = nil
+        let size = Int(credential.pointee.CredentialBlobSize)
+        guard size > 0, let bytes = credential.pointee.CredentialBlob else { return nil }
+        return String(decoding: UnsafeBufferPointer(start: bytes, count: size), as: UTF8.self)
+    }
+
+    /// Saves `value` (an empty one deletes the credential). Returns false when Windows refused.
+    @discardableResult
+    public static func set(_ value: String, for account: String) -> Bool {
+        if mock != nil { mock?[account] = value; return true }
+        let name = target(account)
+        var ok: Bool
+        if value.isEmpty {
+            ok = name.withCString(encodedAs: UTF16.self) { CredDeleteW($0, DWORD(CRED_TYPE_GENERIC), 0) == true }
+            if !ok && GetLastError() == DWORD(ERROR_NOT_FOUND) { ok = true }
+        } else {
+            var blob = Array(value.utf8)
+            ok = name.withCString(encodedAs: UTF16.self) { target in
+                account.withCString(encodedAs: UTF16.self) { user in
+                    blob.withUnsafeMutableBufferPointer { bytes in
+                        var credential = CREDENTIALW()
+                        credential.`Type` = DWORD(CRED_TYPE_GENERIC)
+                        credential.TargetName = UnsafeMutablePointer(mutating: target)
+                        credential.UserName = UnsafeMutablePointer(mutating: user)
+                        credential.CredentialBlobSize = DWORD(bytes.count)
+                        credential.CredentialBlob = bytes.baseAddress
+                        credential.Persist = DWORD(CRED_PERSIST_LOCAL_MACHINE)
+                        return CredWriteW(&credential, 0) == true
+                    }
+                }
+            }
+        }
+        guard ok else {
+            let code = GetLastError()
+            errors[account] = "Couldn't save \(account) in Credential Manager: error \(code)"
+            Log.app.error("Credential write failed for \(account, privacy: .public): error \(code, privacy: .public)")
+            return false
+        }
+        errors[account] = nil
+        return true
+    }
+
+    /// Nothing to copy on Windows: the app never ran there under its old name.
+    public static func copyItems(from legacy: String) -> Int { 0 }
+}
+#endif
