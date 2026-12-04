@@ -104,6 +104,7 @@ final class ExportTests: XCTestCase {
         // Well-formed XML.
         XCTAssertNoThrow(try XMLDocument(xmlString: xml))
 
+        #if os(macOS)
         // Round trip through the system unzip.
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -128,6 +129,7 @@ final class ExportTests: XCTestCase {
         let text = try String(contentsOf: out, encoding: .utf8)
         XCTAssertTrue(text.contains("Me: Ciao a tutti"), text)
         XCTAssertTrue(text.contains("Bookmark: Start"), text)
+        #endif
     }
 
     func testCRC32() {
