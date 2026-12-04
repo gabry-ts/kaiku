@@ -14,6 +14,7 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
     }
 
     override open func onLaunched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
+        Self.trace("launched")
         // The Fluent styles and brushes, before any control is made. Parsed from markup like
         // App.xaml would be: created in code, XamlControlsResources can't find its theme resources
         // in an app built without the XAML compiler.
@@ -29,6 +30,12 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
             resources.mergedDictionaries.append(fluent)
         }
         try launched(args)
+        Self.trace("first window ready")
+    }
+
+    /// A startup step on stderr, for diagnosing launches without a debugger.
+    static func trace(_ step: String) {
+        FileHandle.standardError.write(Data("kaiku: \(step)\n".utf8))
     }
 
     /// The app's entry point: create and activate the first window here.
@@ -50,6 +57,7 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
         do {
             try withExtendedLifetime(WindowsAppRuntime()) {
                 var application: SwiftApplication?
+                trace("starting WinUI")
                 try Application.start { _ in
                     let app = Self.init()
                     try app.mainQueuePump.start()
