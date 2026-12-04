@@ -28,6 +28,29 @@ public struct MeetingApp: Equatable, Identifiable, Sendable {
     public static func match(bundleID: String) -> MeetingApp? {
         known.first { app in app.bundlePrefixes.contains { bundleID.hasPrefix($0) } }
     }
+
+    /// Windows executables of the known apps, lowercased, by app id.
+    public static let windowsProcesses: [String: [String]] = [
+        "zoom": ["zoom.exe", "cpthost.exe"],
+        "teams": ["ms-teams.exe", "teams.exe", "msteamsupdate.exe"],
+        "slack": ["slack.exe"],
+        "webex": ["webex.exe", "ciscocollabhost.exe", "atmgr.exe"],
+        "discord": ["discord.exe"],
+        "chrome": ["chrome.exe"],
+        "arc": ["arc.exe"],
+        "edge": ["msedge.exe", "msedgewebview2.exe"],
+        "firefox": ["firefox.exe"],
+        "brave": ["brave.exe"],
+        "zen": ["zen.exe"],
+        "vivaldi": ["vivaldi.exe"],
+    ]
+
+    /// The known app a Windows process belongs to, by its executable name.
+    public static func match(processName: String) -> MeetingApp? {
+        let name = processName.lowercased()
+        guard let id = windowsProcesses.first(where: { $0.value.contains(name) })?.key else { return nil }
+        return known.first { $0.id == id }
+    }
 }
 
 /// Turns the set of meeting apps using the microphone, sampled over time, into

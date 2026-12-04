@@ -250,6 +250,13 @@ final class MeetingDetectionTests: XCTestCase {
         XCTAssertEqual(MeetingApp.match(bundleID: "app.zen-browser.zen")?.id, "zen")
     }
 
+    func testMatchWindowsProcess() {
+        XCTAssertEqual(MeetingApp.match(processName: "Zoom.exe")?.id, "zoom")
+        XCTAssertEqual(MeetingApp.match(processName: "ms-teams.exe")?.id, "teams")
+        XCTAssertEqual(MeetingApp.match(processName: "msedge.exe")?.isBrowser, true)
+        XCTAssertNil(MeetingApp.match(processName: "spotify.exe"))
+    }
+
     func testStartEndAutoStop() {
         var d = MeetingDetector(autoStopAfter: 30)
         let t = Date(timeIntervalSince1970: 0)
