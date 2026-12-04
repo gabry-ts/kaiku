@@ -11,10 +11,11 @@ import WinSDK
 open class SwiftApplication: Application, IXamlMetadataProvider {
     public required override init() {
         super.init()
+        // The Fluent styles and brushes, as App.xaml would load them, before any control is made.
+        resources.mergedDictionaries.append(XamlControlsResources())
     }
 
     override open func onLaunched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
-        resources.mergedDictionaries.append(XamlControlsResources())
         try launched(args)
     }
 
