@@ -44,7 +44,7 @@ jobs:
         run: ./winrt/generate.ps1
 
       - name: Build
-        run: swift build
+        run: swift build --build-tests
 
       - name: Test
         run: swift test --skip-build
