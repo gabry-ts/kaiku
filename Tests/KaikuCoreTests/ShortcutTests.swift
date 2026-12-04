@@ -4,7 +4,10 @@ import XCTest
 final class ShortcutTests: XCTestCase {
     let hyper: KeyModifiers = [.control, .option, .command]
 
-    func testDisplay() {
+    func testDisplay() throws {
+        #if os(Windows)
+        throw XCTSkip("macOS key codes and symbols")
+        #endif
         XCTAssertEqual(KeyCombo(keyCode: 0x0F, modifiers: hyper).display, "⌃⌥⌘R")
         XCTAssertEqual(KeyCombo(keyCode: 0x31, modifiers: [.command, .option]).display, "⌥⌘Space")
         XCTAssertEqual(KeyCombo(keyCode: 0x60, modifiers: [.control]).display, "⌃F5")
@@ -38,7 +41,10 @@ final class ShortcutTests: XCTestCase {
         XCTAssertNil(ShortcutRules.conflict(KeyCombo(keyCode: 0x0F, modifiers: [.command, .option]), for: .pause, in: assignments))
     }
 
-    func testDefaultsAndIDs() {
+    func testDefaultsAndIDs() throws {
+        #if os(Windows)
+        throw XCTSkip("macOS key codes and symbols")
+        #endif
         XCTAssertEqual(ShortcutAction.record.defaultCombo?.display, "⌃⌥⌘R")
         XCTAssertEqual(ShortcutAction.pause.defaultCombo?.display, "⌃⌥⌘P")
         XCTAssertEqual(ShortcutAction.bookmark.defaultCombo?.display, "⌃⌥⌘B")
@@ -66,7 +72,10 @@ final class ShortcutTests: XCTestCase {
         XCTAssertNil(ShortcutRules.decode(["keyCode": -1, "modifiers": 0], default: c))
     }
 
-    func testLegacyPresets() {
+    func testLegacyPresets() throws {
+        #if os(Windows)
+        throw XCTSkip("macOS key codes and symbols")
+        #endif
         XCTAssertEqual(ShortcutRules.legacyCombo(for: .record, preset: "optCmdR")??.display, "⌥⌘R")
         XCTAssertEqual(ShortcutRules.legacyCombo(for: .record, preset: "ctrlOptCmdM")??.display, "⌃⌥⌘M")
         XCTAssertEqual(ShortcutRules.legacyCombo(for: .pause, preset: "ctrlCmd")??.display, "⌃⌘P")
@@ -75,4 +84,15 @@ final class ShortcutTests: XCTestCase {
         XCTAssertNil(ShortcutRules.legacyCombo(for: .record, preset: "bogus"))
         XCTAssertNil(ShortcutRules.legacyCombo(for: .showPanel, preset: "optCmd"))
     }
+
+    #if os(Windows)
+    func testWindowsDisplayAndDefaults() {
+        XCTAssertEqual(KeyCombo(keyCode: 0x52, modifiers: [.control, .option]).display, "Ctrl+Alt+R")
+        XCTAssertEqual(KeyCombo(keyCode: 0x20, modifiers: [.command, .shift]).display, "Shift+Win+Space")
+        XCTAssertEqual(KeyCombo(keyCode: 0x74, modifiers: [.control]).display, "Ctrl+F5")
+        XCTAssertEqual(KeyNames.name(for: 0x60), "Num 0")
+        XCTAssertEqual(ShortcutAction.record.defaultCombo?.display, "Ctrl+Alt+R")
+        XCTAssertEqual(ShortcutAction.dictate.defaultCombo?.display, "Ctrl+Alt+Space")
+    }
+    #endif
 }

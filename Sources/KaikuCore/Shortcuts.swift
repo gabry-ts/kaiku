@@ -22,6 +22,16 @@ public struct KeyModifiers: OptionSet, Hashable, Sendable {
         if contains(.command) { s += "⌘" }
         return s
     }
+
+    /// In the order Windows shows them: Ctrl, Alt, Shift, Win (`command` is the Windows key).
+    public var names: [String] {
+        var n: [String] = []
+        if contains(.control) { n.append("Ctrl") }
+        if contains(.option) { n.append("Alt") }
+        if contains(.shift) { n.append("Shift") }
+        if contains(.command) { n.append("Win") }
+        return n
+    }
 }
 
 /// A key code (virtual key, `kVK_*`) with modifiers.
@@ -34,6 +44,13 @@ public struct KeyCombo: Hashable, Sendable {
         self.modifiers = modifiers.intersection(.all)
     }
 
+    #if os(Windows)
+    /// Modifier and key names, e.g. ["Ctrl", "Alt", "Space"].
+    public var displayParts: [String] { modifiers.names + [KeyNames.name(for: keyCode)] }
+
+    /// "Ctrl+Alt+R", "Alt+Win+Space", "Ctrl+F5".
+    public var display: String { displayParts.joined(separator: "+") }
+    #else
     /// Modifier symbols and key name, e.g. ["⌃", "⌥", "⌘", "Space"].
     public var displayParts: [String] {
         modifiers.symbols.map(String.init) + [KeyNames.name(for: keyCode)]
@@ -41,6 +58,7 @@ public struct KeyCombo: Hashable, Sendable {
 
     /// "⌃⌥⌘R", "⌥⌘Space", "⌃F5".
     public var display: String { displayParts.joined() }
+    #endif
 
     /// Stored in UserDefaults as ["keyCode": Int, "modifiers": Int].
     public var storage: [String: Int] { ["keyCode": Int(keyCode), "modifiers": Int(modifiers.rawValue)] }
@@ -48,6 +66,24 @@ public struct KeyCombo: Hashable, Sendable {
 
 /// US-layout names of virtual key codes, for display.
 public enum KeyNames {
+    #if os(Windows)
+    /// Windows virtual-key codes (`VK_*`).
+    static let names: [UInt32: String] = {
+        var n: [UInt32: String] = [
+            0x08: "Backspace", 0x09: "Tab", 0x0D: "Enter", 0x1B: "Esc", 0x20: "Space",
+            0x21: "Page Up", 0x22: "Page Down", 0x23: "End", 0x24: "Home",
+            0x25: "←", 0x26: "↑", 0x27: "→", 0x28: "↓", 0x2D: "Insert", 0x2E: "Delete",
+            0x6A: "Num *", 0x6B: "Num +", 0x6D: "Num -", 0x6E: "Num .", 0x6F: "Num /",
+            0xBA: ";", 0xBB: "=", 0xBC: ",", 0xBD: "-", 0xBE: ".", 0xBF: "/", 0xC0: "`",
+            0xDB: "[", 0xDC: "\\", 0xDD: "]", 0xDE: "'",
+        ]
+        for c in 0x30...0x39 { n[UInt32(c)] = String(UnicodeScalar(UInt8(c))) }
+        for c in 0x41...0x5A { n[UInt32(c)] = String(UnicodeScalar(UInt8(c))) }
+        for i in 0...9 { n[UInt32(0x60 + i)] = "Num \(i)" }
+        for i in 1...24 { n[UInt32(0x6F + i)] = "F\(i)" }
+        return n
+    }()
+    #else
     static let names: [UInt32: String] = [
         0x00: "A", 0x01: "S", 0x02: "D", 0x03: "F", 0x04: "H", 0x05: "G", 0x06: "Z", 0x07: "X",
         0x08: "C", 0x09: "V", 0x0A: "§", 0x0B: "B", 0x0C: "Q", 0x0D: "W", 0x0E: "E", 0x0F: "R",
@@ -66,6 +102,7 @@ public enum KeyNames {
         0x72: "Help", 0x73: "Home", 0x74: "Page Up", 0x75: "Forward Delete", 0x77: "End",
         0x79: "Page Down", 0x7B: "←", 0x7C: "→", 0x7D: "↓", 0x7E: "↑",
     ]
+    #endif
 
     public static func name(for keyCode: UInt32) -> String {
         names[keyCode] ?? "Key \(keyCode)"
@@ -103,6 +140,18 @@ public enum ShortcutAction: String, CaseIterable, Identifiable, Sendable {
         self = Self.allCases[Int(hotKeyID) - 1]
     }
 
+    #if os(Windows)
+    public var defaultCombo: KeyCombo? {
+        let mods: KeyModifiers = [.control, .option]
+        switch self {
+        case .record: return KeyCombo(keyCode: 0x52, modifiers: mods) // R
+        case .pause: return KeyCombo(keyCode: 0x50, modifiers: mods) // P
+        case .bookmark: return KeyCombo(keyCode: 0x42, modifiers: mods) // B
+        case .dictate: return KeyCombo(keyCode: 0x20, modifiers: mods) // Space
+        case .muteMicrophones, .openLibrary, .showPanel, .dictationMode: return nil
+        }
+    }
+    #else
     public var defaultCombo: KeyCombo? {
         let mods: KeyModifiers = [.control, .option, .command]
         switch self {
@@ -113,6 +162,7 @@ public enum ShortcutAction: String, CaseIterable, Identifiable, Sendable {
         case .muteMicrophones, .openLibrary, .showPanel, .dictationMode: return nil
         }
     }
+    #endif
 
     /// UserDefaults key of the assignment.
     public var settingsKey: String { "shortcut.\(rawValue)" }
@@ -127,7 +177,11 @@ public enum ShortcutRules {
 
         public var message: String {
             switch self {
+            #if os(Windows)
+            case .needsModifier: return "Use at least one of Ctrl, Alt or Win."
+            #else
             case .needsModifier: return "Use at least one of ⌘, ⌃ or ⌥."
+            #endif
             case .usedBy(let action): return "Already used for “\(action.title)”."
             }
         }
