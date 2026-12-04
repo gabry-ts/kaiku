@@ -28,8 +28,23 @@ jobs:
           swift-build: 6.2-RELEASE
           build_arch: ${{ matrix.arch }}
 
+      - name: Restore WinRT projections
+        id: projections
+        uses: actions/cache@v4
+        with:
+          path: |
+            winrt/generated
+            winrt/CWinAppSDK/include/MddBootstrap.h
+            winrt/CWinAppSDK/include/WindowsAppSDK-VersionInfo.h
+          key: winrt-${{ hashFiles('winrt/projections.json', 'winrt/generate.ps1') }}
+
+      - name: Generate WinRT projections
+        if: steps.projections.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: ./winrt/generate.ps1
+
       - name: Build
         run: swift build
 
       - name: Test
-        run: swift test
+        run: swift test --skip-build

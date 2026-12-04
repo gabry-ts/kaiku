@@ -1,11 +1,11 @@
 # Generates the Swift projections of the WinRT APIs listed in projections.json with swift-winrt.
-# Output: winrt/.generated/Sources/<module> for each projected module, plus winrt/.generated/CWinAppSDK
-# with the Windows App SDK bootstrap header and DLLs.
+# Output: winrt/generated/Sources/<module> for each projected module, the Windows App SDK bootstrap
+# headers in winrt/CWinAppSDK/include and its DLL per architecture in winrt/generated/bin/<arch>.
 $ErrorActionPreference = "Stop"
 $Root = $PSScriptRoot
 $Config = Get-Content -Path "$Root\projections.json" | ConvertFrom-Json
 $Packages = Join-Path $Root ".packages"
-$Output = Join-Path $Root ".generated"
+$Output = Join-Path $Root "generated"
 
 $Nuget = Join-Path $env:TEMP "nuget.exe"
 if (-not (Test-Path $Nuget)) {
@@ -36,11 +36,9 @@ if ($LASTEXITCODE -ne 0) { throw "swiftwinrt failed with $LASTEXITCODE" }
 
 # Windows App SDK bootstrap: header, version info and the bootstrap DLL for each architecture.
 $Sdk = Get-ChildItem -Path $Packages -Directory -Filter "Microsoft.WindowsAppSDK.*" | Select-Object -First 1
-$CSdk = Join-Path $Output "CWinAppSDK"
-New-Item -ItemType Directory -Force -Path "$CSdk\include" | Out-Null
-Copy-Item "$($Sdk.FullName)\include\MddBootstrap.h", "$($Sdk.FullName)\include\WindowsAppSDK-VersionInfo.h" "$CSdk\include\"
+Copy-Item "$($Sdk.FullName)\include\MddBootstrap.h", "$($Sdk.FullName)\include\WindowsAppSDK-VersionInfo.h" "$Root\CWinAppSDK\include\"
 foreach ($arch in @("x64", "arm64")) {
-    New-Item -ItemType Directory -Force -Path "$CSdk\bin\$arch" | Out-Null
-    Copy-Item "$($Sdk.FullName)\runtimes\win-$arch\native\Microsoft.WindowsAppRuntime.Bootstrap.dll" "$CSdk\bin\$arch\"
+    New-Item -ItemType Directory -Force -Path "$Output\bin\$arch" | Out-Null
+    Copy-Item "$($Sdk.FullName)\runtimes\win-$arch\native\Microsoft.WindowsAppRuntime.Bootstrap.dll" "$Output\bin\$arch\"
 }
-Get-ChildItem -Path $Output -Recurse -Directory -Depth 1 | ForEach-Object { Write-Host $_.FullName }
+Get-ChildItem -Path "$Output\Sources" -Directory | ForEach-Object { Write-Host $_.FullName }

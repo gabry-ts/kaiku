@@ -14,5 +14,7 @@ iOS/build/
 
 # WinRT projection generation
 winrt/.packages/
-winrt/.generated/
+winrt/generated/
+winrt/CWinAppSDK/include/MddBootstrap.h
+winrt/CWinAppSDK/include/WindowsAppSDK-VersionInfo.h
 winrt/swift-winrt.rsp
