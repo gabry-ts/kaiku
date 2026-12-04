@@ -75,15 +75,27 @@ public struct LLMEndpoint: Sendable {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         headers.forEach { req.setValue($1, forHTTPHeaderField: $0) }
         req.httpBody = body
+        #if canImport(Darwin)
         let (bytes, response) = try await URLSession.shared.bytes(for: req)
+        let lines = bytes.lines
+        #else
+        let (response, lines) = try await HTTPLineStream.open(req)
+        #endif
         guard let http = response as? HTTPURLResponse else { throw ProviderError(message: "No HTTP response") }
         guard (200..<300).contains(http.statusCode) else {
             var data = Data()
+            #if canImport(Darwin)
             for try await byte in bytes {
                 data.append(byte)
                 if data.count >= 600 { break }
             }
-            let text = String(decoding: data, as: UTF8.self)
+            #else
+            for try await line in lines {
+                data.append(contentsOf: Array((line + "\n").utf8))
+                if data.count >= 600 { break }
+            }
+            #endif
+            let text = String(decoding: data.prefix(600), as: UTF8.self)
             // OpenAI streams some models only for verified organizations: ask for the whole answer instead.
             if streamFallback, http.statusCode == 400, text.localizedCaseInsensitiveContains("stream") {
                 await update(.status("Waiting for \(name)…"))
@@ -96,7 +108,7 @@ public struct LLMEndpoint: Sendable {
         }
 
         var answer = ""
-        for try await line in bytes.lines {
+        for try await line in lines {
             switch parse(line) {
             case .text(let more):
                 answer += more
