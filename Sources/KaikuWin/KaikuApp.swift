@@ -8,7 +8,7 @@ import WinUI
 final class KaikuApplication: SwiftApplication {
     private var window: Window?
 
-    override func launched(_ args: LaunchActivatedEventArgs!) throws {
+    override func launched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
         let window = Window()
         window.title = "Kaiku"
         window.systemBackdrop = MicaBackdrop()

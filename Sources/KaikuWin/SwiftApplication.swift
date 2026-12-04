@@ -4,7 +4,7 @@ import UWP
 import WinAppSDK
 import WindowsFoundation
 import WinSDK
-@_spi(WinRTImplements) import WinUI
+@_spi(WinRTInternal) @_spi(WinRTImplements) import WinUI
 
 /// A WinUI application whose message loop also runs the main dispatch queue, so `MainActor`
 /// tasks and timers work. Subclass it and override `launched`.
@@ -13,13 +13,13 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
         super.init()
     }
 
-    override open func onLaunched(_ args: LaunchActivatedEventArgs!) throws {
+    override open func onLaunched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
         resources.mergedDictionaries.append(XamlControlsResources())
         try launched(args)
     }
 
     /// The app's entry point: create and activate the first window here.
-    open func launched(_ args: LaunchActivatedEventArgs!) throws {}
+    open func launched(_ args: WinUI.LaunchActivatedEventArgs!) throws {}
 
     /// Called after the message loop ends.
     open func shutDown(exitCode: Int32) {}
