@@ -15,9 +15,25 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
 
     override open func onLaunched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
         Self.trace("launched")
-        // The Fluent styles and brushes, before any control is made. Parsed from markup like
-        // App.xaml would be: created in code, XamlControlsResources can't find its theme resources
-        // in an app built without the XAML compiler.
+        do {
+            try loadFluentResources()
+            Self.trace("fluent resources loaded")
+        } catch {
+            Self.trace("fluent resources failed: \(error)")
+        }
+        do {
+            try launched(args)
+            Self.trace("first window ready")
+        } catch {
+            Self.trace("launch failed: \(error)")
+            throw error
+        }
+    }
+
+    /// The Fluent styles and brushes, before any control is made. Parsed from markup like
+    /// App.xaml would be: created in code, XamlControlsResources can't find its theme resources
+    /// in an app built without the XAML compiler.
+    private func loadFluentResources() throws {
         let markup = """
         <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             xmlns:controls="using:Microsoft.UI.Xaml.Controls">
@@ -29,8 +45,6 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
         if let fluent = try XamlReader.load(markup) as? ResourceDictionary {
             resources.mergedDictionaries.append(fluent)
         }
-        try launched(args)
-        Self.trace("first window ready")
     }
 
     /// A startup step on stderr, for diagnosing launches without a debugger.

@@ -10,8 +10,10 @@ final class KaikuApplication: SwiftApplication {
 
     override func launched(_ args: WinUI.LaunchActivatedEventArgs!) throws {
         let window = Window()
+        Self.trace("window created")
         window.title = "Kaiku"
         window.systemBackdrop = MicaBackdrop()
+        Self.trace("backdrop set")
 
         let title = TextBlock()
         title.text = "Kaiku"
@@ -24,6 +26,7 @@ final class KaikuApplication: SwiftApplication {
         panel.children.append(title)
         panel.children.append(subtitle)
         window.content = panel
+        Self.trace("content set")
 
         try window.activate()
         self.window = window
