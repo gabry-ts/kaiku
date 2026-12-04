@@ -9,6 +9,8 @@ Invoke-WebRequest -Uri "https://aka.ms/windowsappsdk/1.7/latest/windowsappruntim
 & $Installer --quiet --force
 Start-Sleep -Seconds 5
 
+(New-Object -ComObject Shell.Application).MinimizeAll()
+Start-Sleep -Seconds 2
 $App = Start-Process -FilePath $Exe -PassThru -RedirectStandardError (Join-Path $Root "kaiku-stderr.txt")
 Start-Sleep -Seconds 15
 if ($App.HasExited) { Write-Host "Kaiku exited with $($App.ExitCode)" }
