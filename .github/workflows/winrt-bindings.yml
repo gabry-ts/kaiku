@@ -25,3 +25,4 @@ jobs:
         with:
           name: winrt-generated
           path: winrt/.generated
+          include-hidden-files: true
