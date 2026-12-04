@@ -92,6 +92,7 @@
     "Microsoft.UI.Xaml.Hosting.WindowsXamlManager",
     "Microsoft.UI.Xaml.Input.KeyboardAccelerator",
     "Microsoft.UI.Xaml.Markup.IXamlMetadataProvider",
+    "Microsoft.UI.Xaml.Markup.XamlReader",
     "Microsoft.UI.Xaml.Media.DesktopAcrylicBackdrop",
     "Microsoft.UI.Xaml.Media.MicaBackdrop",
     "Microsoft.UI.Xaml.Media.SolidColorBrush",
