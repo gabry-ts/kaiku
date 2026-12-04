@@ -11,3 +11,8 @@ snapshots/
 iOS/Kaiku.xcodeproj/
 iOS/vendor/
 iOS/build/
+
+# WinRT projection generation
+winrt/.packages/
+winrt/.generated/
+winrt/swift-winrt.rsp

@@ -1,0 +1,27 @@
+name: WinRT bindings
+
+on:
+  push:
+    branches:
+      - windows-port
+    paths:
+      - winrt/**
+      - .github/workflows/winrt-bindings.yml
+  workflow_dispatch: {}
+
+jobs:
+  generate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate
+        shell: pwsh
+        run: ./winrt/generate.ps1
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: winrt-generated
+          path: winrt/.generated
