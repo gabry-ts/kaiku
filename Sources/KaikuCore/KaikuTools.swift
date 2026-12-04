@@ -384,7 +384,7 @@ public struct KaikuToolSet: MCPToolSet {
 
     private func transcribeFile(_ args: MCPArguments) throws -> MCPToolResult {
         let raw = (try args.requiredString("path") as NSString).expandingTildeInPath
-        guard raw.hasPrefix("/") else { throw MCPError.invalidParams("path must be an absolute path") }
+        guard KaikuPlatform.isAbsolutePath(raw) else { throw MCPError.invalidParams("path must be an absolute path") }
         let url = URL(fileURLWithPath: raw).standardizedFileURL
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else {

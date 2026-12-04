@@ -39,11 +39,11 @@ public struct CallLibrary: Sendable {
         var raw = path.trimmingCharacters(in: .whitespacesAndNewlines)
         if raw.hasPrefix("file://"), let url = URL(string: raw) { raw = url.path }
         raw = (raw as NSString).expandingTildeInPath
-        guard raw.hasPrefix("/") else { return nil }
+        guard KaikuPlatform.isAbsolutePath(raw) else { return nil }
         let url = URL(fileURLWithPath: raw, isDirectory: true).standardizedFileURL.resolvingSymlinksInPath()
         let root = base.standardizedFileURL.resolvingSymlinksInPath()
         let name = url.lastPathComponent
-        guard url.deletingLastPathComponent().path == root.path, !name.hasPrefix(".") else { return nil }
+        guard KaikuPlatform.samePath(url.deletingLastPathComponent().path, root.path), !name.hasPrefix(".") else { return nil }
         // Built from the base folder, so its key matches the folders the app scans.
         let folder = RecordingFolder(url: base.appendingPathComponent(name, isDirectory: true))
         return FileManager.default.fileExists(atPath: folder.metaURL.path) ? folder : nil

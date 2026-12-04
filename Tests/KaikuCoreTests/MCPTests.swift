@@ -478,13 +478,14 @@ final class KaikuToolsTests: XCTestCase {
     }
 
     func testEditToolsOnlyWhenAllowed() throws {
-        XCTAssertEqual(tools.tools().map(\.name), KaikuToolSet.readToolNames)
+        let readNames = KaikuToolSet.readToolNames.filter { KaikuPlatform.hasSemanticSearch || $0 != "semantic_search" }
+        XCTAssertEqual(tools.tools().map(\.name), readNames)
         let refused = try tools.call("rename_call", arguments: ["id": .string(kickoffID), "title": "New"])
         XCTAssertTrue(refused.isError)
         XCTAssertEqual(CallLibrary(base: base).resolve(kickoffID)?.meta.title, "Kickoff")
 
         allowEdits = true
-        XCTAssertEqual(tools.tools().map(\.name), KaikuToolSet.readToolNames + KaikuToolSet.editToolNames)
+        XCTAssertEqual(tools.tools().map(\.name), readNames + KaikuToolSet.editToolNames)
         XCTAssertFalse(try tools.call("rename_call", arguments: ["id": .string(kickoffID), "title": "Kickoff Atlas"]).isError)
         XCTAssertFalse(try tools.call("set_tags", arguments: ["id": .string(kickoffID), "add": ["Q4"], "remove": ["atlas"]]).isError)
         XCTAssertFalse(try tools.call("rename_speaker", arguments: ["id": .string(kickoffID), "speaker": "speaker 1", "name": "Anna"]).isError)
