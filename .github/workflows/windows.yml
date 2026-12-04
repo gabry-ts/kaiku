@@ -48,3 +48,19 @@ jobs:
 
       - name: Test
         run: swift test --skip-build
+
+      - name: Screenshot
+        if: matrix.arch == 'amd64'
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/windows/screenshot.ps1
+
+      - name: Upload screenshot
+        if: matrix.arch == 'amd64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaiku-windows-screenshot
+          path: |
+            kaiku-windows.png
+            kaiku-stderr.txt
+          if-no-files-found: ignore
