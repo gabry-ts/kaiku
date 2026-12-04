@@ -34,6 +34,8 @@ open class SwiftApplication: Application, IXamlMetadataProvider {
     /// App.xaml would be: created in code, XamlControlsResources can't find its theme resources
     /// in an app built without the XAML compiler.
     private func loadFluentResources() throws {
+        // What the XAML compiler's generated type info does first: register the controls' types.
+        try XamlControlsXamlMetaDataProvider.initialize()
         let markup = """
         <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             xmlns:controls="using:Microsoft.UI.Xaml.Controls">
