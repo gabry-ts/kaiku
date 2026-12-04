@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// OpenAI `/audio/transcriptions` and compatible APIs (Groq).
 ///

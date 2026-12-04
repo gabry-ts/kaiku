@@ -80,6 +80,9 @@ public enum EchoFilter {
     }
 
     private static func bigrams(_ w: [String]) -> [String] {
-        w.count < 2 ? [] : (0..<(w.count - 1)).map { w[$0] + " " + w[$0 + 1] }
+        guard w.count >= 2 else { return [] }
+        var pairs: [String] = []
+        for i in 0..<(w.count - 1) { pairs.append(w[i] + " " + w[i + 1]) }
+        return pairs
     }
 }

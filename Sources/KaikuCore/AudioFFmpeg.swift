@@ -458,10 +458,11 @@ public enum AudioTools {
 
     /// Sample-wise sum of two interleaved blocks, each scaled by its gain; as long as the longer one.
     static func sum(_ a: [Float]?, _ b: [Float]?, gainA: Float, gainB: Float) -> [Float] {
-        let a = a ?? [], b = b ?? []
-        return (0..<max(a.count, b.count)).map { i in
-            (i < a.count ? a[i] * gainA : 0) + (i < b.count ? b[i] * gainB : 0)
-        }
+        let a: [Float] = a ?? [], b: [Float] = b ?? []
+        var out = [Float](repeating: 0, count: max(a.count, b.count))
+        for i in 0..<a.count { out[i] += a[i] * gainA }
+        for i in 0..<b.count { out[i] += b[i] * gainB }
+        return out
     }
 }
 #endif

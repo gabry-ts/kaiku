@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// An HTTP chat API reached with the user's own key: Anthropic's, or an OpenAI-style one.
 public struct LLMEndpoint: Sendable {

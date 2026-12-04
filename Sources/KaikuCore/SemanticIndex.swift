@@ -62,9 +62,26 @@ public enum PassageChunker {
     /// The sentences of `text`, trimmed, without the empty ones.
     static func sentences(_ text: String) -> [String] {
         var result: [String] = []
+        #if canImport(Darwin)
         text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, _ in
             if let s = sentence?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty { result.append(s) }
         }
+        #else
+        // Sentence enumeration is missing from swift-corelibs-foundation: split after . ! ? … and a space.
+        var current = ""
+        var previous: Character?
+        for ch in text {
+            if ch.isWhitespace, let p = previous, ".!?…".contains(p) {
+                let s = current.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !s.isEmpty { result.append(s) }
+                current = ""
+            }
+            current.append(ch)
+            previous = ch
+        }
+        let s = current.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !s.isEmpty { result.append(s) }
+        #endif
         return result
     }
 }
