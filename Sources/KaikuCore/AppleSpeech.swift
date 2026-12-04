@@ -1,3 +1,4 @@
+#if canImport(Speech)
 import AVFoundation
 import CoreMedia
 import Foundation
@@ -265,3 +266,4 @@ public struct AppleSpeechProvider: TranscriptionProvider {
         }
     }
 }
+#endif
