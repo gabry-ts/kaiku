@@ -134,7 +134,9 @@ public final class ChunkCache: @unchecked Sendable {
     /// - Parameter key: everything that must match for a saved chunk to be reused.
     public init(url: URL, key: TrackCache.Key) {
         self.url = url
-        self.key = (try? JSONEncoder().encode(key)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        self.key = (try? encoder.encode(key)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
         let stored = (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode(Stored.self, from: $0) }
         chunks = stored?.key == self.key ? stored?.chunks ?? [:] : [:]
     }
