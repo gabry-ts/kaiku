@@ -1,3 +1,4 @@
+#if canImport(AVFoundation)
 import AVFoundation
 import Foundation
 
@@ -162,3 +163,4 @@ public enum MediaAudio {
         }
     }
 }
+#endif

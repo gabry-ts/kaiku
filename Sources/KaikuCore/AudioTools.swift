@@ -1,3 +1,4 @@
+#if canImport(AVFoundation)
 import AVFoundation
 import Foundation
 
@@ -318,3 +319,4 @@ extension AVAudioPCMBuffer {
         return out
     }
 }
+#endif

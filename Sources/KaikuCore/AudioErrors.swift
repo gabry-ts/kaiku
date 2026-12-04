@@ -1,5 +1,10 @@
 import Foundation
 
+#if !canImport(Darwin)
+/// Status code of the Apple audio APIs, kept so errors read the same everywhere.
+public typealias OSStatus = Int32
+#endif
+
 public struct AudioCaptureError: LocalizedError {
     public let message: String
     public init(_ message: String, _ status: OSStatus? = nil) {
