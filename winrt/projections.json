@@ -22,7 +22,6 @@
 
     "Microsoft.UI.ColorHelper",
     "Microsoft.UI.Colors",
-    "Microsoft.UI.Win32Interop",
     "Microsoft.UI.Composition.SystemBackdrops",
     "Microsoft.UI.Dispatching.DispatcherQueueController",
     "Microsoft.UI.Windowing.AppWindow",
