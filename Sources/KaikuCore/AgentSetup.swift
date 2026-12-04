@@ -14,7 +14,7 @@ public enum KaikuAgents {
     /// Posted by the server after it changes a call, so the open library reloads.
     public static let libraryChangedNotification = "com.gabrielepartiti.kaiku.libraryChanged"
 
-#if os(macOS)
+#if os(macOS) || os(Windows)
     /// The recordings folder saved in the app's preferences, ~/Documents/Kaiku when unset.
     public static func baseFolder(savedPath: String?, home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
         let path = (savedPath ?? "").trimmingCharacters(in: .whitespaces)
@@ -33,6 +33,19 @@ public enum KaikuAgents {
         guard FileJob.isValidID(job) else { return nil }
         return jobsFolder.appendingPathComponent(job, isDirectory: true)
     }
+#endif
+
+#if os(Windows)
+    /// Touched by the server after it changes a call, so the open library reloads
+    /// (Windows has no distributed notifications).
+    public static var libraryChangedFile: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Kaiku/library-changed")
+    }
+
+    /// The app's preferences, also read by the server: a named suite, since a Windows
+    /// executable has no bundle id of its own.
+    public static var preferences: UserDefaults { UserDefaults(suiteName: bundleID) ?? .standard }
 #endif
 }
 
